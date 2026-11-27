@@ -1,0 +1,1618 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mô phỏng: Đại cương về Động cơ đốt trong - Trường THPT Trần Quốc Toản</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,600&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Be Vietnam Pro', sans-serif;
+      background-color: #f0f6fc;
+      color: #1e293b;
+      overflow-x: hidden;
+    }
+
+    /* Hiệu ứng chuyển động hạt năng lượng */
+    @keyframes flowParticle {
+      0% { transform: translateX(0) scale(0.7); opacity: 0; }
+      20% { opacity: 1; transform: translateX(20%) scale(1.1); }
+      80% { opacity: 1; transform: translateX(80%) scale(1.1); }
+      100% { transform: translateX(100%) scale(0.7); opacity: 0; }
+    }
+
+    .animate-flow {
+      animation: flowParticle 1.6s infinite linear;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(249, 115, 22, 0.45); }
+      50% { box-shadow: 0 0 22px 6px rgba(249, 115, 22, 0.65); }
+    }
+
+    .active-stage-glow {
+      animation: pulseGlow 1.8s infinite ease-in-out;
+    }
+
+    @keyframes flameFlicker {
+      0%, 100% { transform: scale(1) rotate(-1deg); }
+      50% { transform: scale(1.08) rotate(2deg); }
+    }
+
+    .flame-anim {
+      transform-origin: bottom center;
+      animation: flameFlicker 0.6s infinite alternate ease-in-out;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #e2e8f0;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #0284c7;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #0369a1;
+    }
+
+    /* Range input styling */
+    input[type="range"] {
+      accent-color: #0284c7;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- HEADER: Đồng bộ màu sắc xanh dương & cam của Trường THPT Trần Quốc Toản -->
+  <header class="bg-gradient-to-r from-[#0088cc] via-[#0099e6] to-[#0077b3] text-white shadow-lg sticky top-0 z-40 border-b-4 border-amber-400">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row items-center justify-between gap-4">
+      
+      <!-- Logo & Tiêu đề -->
+      <div class="flex items-center gap-4">
+        <!-- SVG Logo Trường THPT Trần Quốc Toản (Đồng Tháp) vẽ chuẩn xác -->
+        <div class="shrink-0 w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden shadow-md border-2 border-white/80 bg-[#00a2e8] flex items-center justify-center">
+          <svg viewBox="0 0 200 200" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-label="Logo Trường THPT Trần Quốc Toản">
+            <!-- Nền xanh dương -->
+            <rect width="200" height="200" fill="#00a2e8" />
+            
+            <!-- Hình tròn màu cam nhạt ở giữa -->
+            <circle cx="100" cy="94" r="78" fill="#f7b272" />
+
+            <!-- Đường dẫn chữ cong bên trái: TRƯỜNG THPT -->
+            <defs>
+              <path id="leftArc" d="M 46,144 A 64,64 0 0,1 80,34" />
+              <path id="rightArc" d="M 122,34 A 64,64 0 0,1 154,144" />
+            </defs>
+
+            <text fill="#0095da" font-family="Be Vietnam Pro, sans-serif" font-weight="800" font-size="14.5" letter-spacing="1.2">
+              <textPath href="#leftArc" startOffset="5%">TRƯỜNG THPT</textPath>
+            </text>
+
+            <text fill="#0095da" font-family="Be Vietnam Pro, sans-serif" font-weight="800" font-size="14.5" letter-spacing="1">
+              <textPath href="#rightArc" startOffset="3%">TRẦN QUỐC TOẢN</textPath>
+            </text>
+
+            <!-- Ngọn lửa đỏ rực phía trên đuốc -->
+            <g transform="translate(100, 56)">
+              <!-- Lửa chính -->
+              <path d="M -16,0 C -22,-10 -24,-25 -22,-36 C -19,-28 -16,-20 -13,-20 C -11,-20 -13,-35 -9,-45 C -7,-50 -8,-58 -9,-63 C -2,-55 1,-45 0,-32 C -1,-22 -3,-13 1,-11 C 5,-10 7,-21 7,-32 C 7,-39 6,-45 7,-49 C 11,-43 12,-33 11,-24 C 13,-32 15,-45 14,-59 C 20,-48 23,-30 21,-16 C 19,-7 16,-2 13,0 Z" fill="#e62e2d" />
+              <!-- Đế ngọn lửa -->
+              <ellipse cx="0" cy="1" rx="15" ry="3.5" fill="#e62e2d" />
+            </g>
+
+            <!-- Đài đuốc & Thân đuốc màu xanh dương -->
+            <g fill="#00a2e8">
+              <!-- Viền trên đài đuốc -->
+              <path d="M -17,57 Q 0,63 17,57 L 18,60 Q 0,66 -18,60 Z" transform="translate(100,0)" />
+              <path d="M -19,62 Q 0,69 19,62 L 18,66 Q 0,73 -18,66 Z" transform="translate(100,0)" />
+              <path d="M -14,68 Q 0,73 14,68 L 12,73 Q 0,77 -12,73 Z" transform="translate(100,0)" />
+              <!-- Thân đuốc thuôn dài -->
+              <polygon points="91,74 109,74 102,166 98,166" />
+            </g>
+
+            <!-- Số 1997 xếp dọc màu cam nhạt trên thân đuốc -->
+            <g fill="#f7b272" font-family="Be Vietnam Pro, sans-serif" font-weight="800" font-size="11.5" text-anchor="middle">
+              <text x="100" y="96">1</text>
+              <text x="100" y="110">9</text>
+              <text x="100" y="124">9</text>
+              <text x="100" y="138">7</text>
+            </g>
+
+            <!-- Quyển sách mở màu trắng bên dưới -->
+            <g transform="translate(100, 174)">
+              <!-- Trang trái -->
+              <path d="M 0,4 C -22,-14 -52,-15 -74,-3 L -74,17 C -52,5 -22,6 0,24 Z" fill="#ffffff" stroke="#0077b3" stroke-width="0.8" />
+              <!-- Trang phải -->
+              <path d="M 0,4 C 22,-14 52,-15 74,-3 L 74,17 C 52,5 22,6 0,24 Z" fill="#ffffff" stroke="#0077b3" stroke-width="0.8" />
+              <!-- Chữ ĐỒNG - THÁP -->
+              <text x="-38" y="6" fill="#0095da" font-family="Be Vietnam Pro, sans-serif" font-weight="800" font-size="11" text-anchor="middle" transform="rotate(-7, -38, 6)">ĐỒNG</text>
+              <text x="38" y="6" fill="#0095da" font-family="Be Vietnam Pro, sans-serif" font-weight="800" font-size="11" text-anchor="middle" transform="rotate(7, 38, 6)">THÁP</text>
+            </g>
+          </svg>
+        </div>
+
+        <!-- Thông tin phòng học & GV -->
+        <div>
+          <div class="inline-flex items-center gap-2 bg-white/15 backdrop-blur-sm px-2.5 py-0.5 rounded-full text-xs font-semibold tracking-wide uppercase text-amber-200 mb-1">
+            <span>⚙️ Môn Công nghệ • Bài 17</span>
+          </div>
+          <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight leading-snug drop-shadow-sm">
+            MÔ PHỎNG: ĐẠI CƯƠNG VỀ ĐỘNG CƠ ĐỐT TRONG
+          </h1>
+          <p class="text-xs sm:text-sm text-sky-100 font-medium mt-0.5 flex flex-wrap items-center gap-x-2">
+            <span class="font-bold text-white">TRƯỜNG THPT TRẦN QUỐC TOẢN (ĐỒNG THÁP)</span>
+            <span class="hidden sm:inline text-amber-300">•</span>
+            <span>GV thực hiện: <strong class="text-amber-200">NGUYỄN THỊ KIM NGÂN</strong></span>
+          </p>
+        </div>
+      </div>
+
+      <!-- Thanh điều hướng Tabs -->
+      <nav class="flex flex-wrap justify-center gap-1.5 bg-sky-950/30 p-1.5 rounded-2xl backdrop-blur-md border border-white/15" aria-label="Điều hướng bài học">
+        <button onclick="switchTab(1)" id="tab-btn-1" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all duration-200 flex items-center gap-1.5 bg-white text-sky-800 shadow-md">
+          <span class="w-5 h-5 rounded-full bg-sky-100 text-sky-700 flex items-center justify-center text-xs font-extrabold">I</span>
+          <span>Khái niệm</span>
+        </button>
+        <button onclick="switchTab(2)" id="tab-btn-2" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all duration-200 flex items-center gap-1.5 text-white hover:bg-white/15">
+          <span class="w-5 h-5 rounded-full bg-white/20 text-white flex items-center justify-center text-xs font-extrabold">II</span>
+          <span>Phân loại</span>
+        </button>
+        <button onclick="switchTab(3)" id="tab-btn-3" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all duration-200 flex items-center gap-1.5 text-white hover:bg-white/15">
+          <span class="w-5 h-5 rounded-full bg-white/20 text-white flex items-center justify-center text-xs font-extrabold">III</span>
+          <span>Cấu tạo chung (Video)</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT AREA -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
+
+    <!-- ===================================================================== -->
+    <!-- PHẦN I: KHÁI NIỆM ĐỘNG CƠ ĐỐT TRONG -->
+    <!-- ===================================================================== -->
+    <section id="section-1" class="tab-section space-y-6 animate-fadeIn">
+      <!-- Tiêu đề mục I -->
+      <div class="bg-white rounded-3xl p-6 shadow-sm border border-sky-100">
+        <div class="flex items-center gap-3 mb-4">
+          <span class="px-3.5 py-1.5 rounded-xl bg-purple-700 text-white font-extrabold text-sm sm:text-base tracking-wide shadow-sm">
+            I – KHÁI NIỆM ĐỘNG CƠ ĐỐT TRONG
+          </span>
+        </div>
+
+        <div class="bg-gradient-to-r from-sky-50 to-blue-50 border-l-4 border-sky-600 rounded-2xl p-5 text-slate-800 leading-relaxed text-base sm:text-lg shadow-inner">
+          <p>
+            <strong class="text-sky-800">Động cơ đốt trong</strong> là loại động cơ nhiệt mà quá trình <span class="font-semibold text-orange-600">đốt cháy nhiên liệu sinh nhiệt</span> và quá trình <span class="font-semibold text-emerald-700">biến đổi nhiệt năng thành cơ năng</span> diễn ra <strong class="underline decoration-amber-400 decoration-2 underline-offset-4">ngay trong xi lanh</strong> của động cơ.
+          </p>
+        </div>
+      </div>
+
+      <!-- Mô phỏng Hình 17.2: Quá trình chuyển hóa năng lượng -->
+      <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-md border border-slate-200/80">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-100">
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-800 flex items-center gap-2">
+              <span class="text-2xl">⚡</span> Mô phỏng tương tác: Quá trình chuyển hóa năng lượng
+            </h2>
+            <p class="text-sm text-slate-500 italic mt-0.5">Hình 17.2. Quá trình chuyển hóa năng lượng trong động cơ đốt trong</p>
+          </div>
+
+          <!-- Bảng điều khiển mô phỏng Hình 17.2 -->
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="toggleEnergyAuto()" id="btn-energy-auto" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs sm:text-sm shadow transition flex items-center gap-1.5">
+              <span id="energy-auto-icon">⏸</span>
+              <span id="energy-auto-text">Tạm dừng chu trình</span>
+            </button>
+            <button onclick="setEnergyStage(0)" class="px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-semibold text-xs sm:text-sm transition">
+              1. Hóa năng
+            </button>
+            <button onclick="setEnergyStage(1)" class="px-3 py-2 rounded-xl bg-orange-100 hover:bg-orange-200 text-orange-900 font-semibold text-xs sm:text-sm transition">
+              2. Đốt cháy
+            </button>
+            <button onclick="setEnergyStage(2)" class="px-3 py-2 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-semibold text-xs sm:text-sm transition">
+              3. Sinh công
+            </button>
+          </div>
+        </div>
+
+        <!-- Sơ đồ 3 khối theo đúng màu sắc & bố cục SGK Hình 17.2 -->
+        <div class="grid grid-cols-1 lg:grid-cols-11 gap-4 items-center my-4">
+          
+          <!-- KHỐI 1: NHIÊN LIỆU (HÓA NĂNG) -->
+          <div id="energy-box-0" onclick="setEnergyStage(0)" class="lg:col-span-3 cursor-pointer rounded-3xl p-6 bg-[#f5dec9] border-2 border-amber-300 transition-all duration-300 flex flex-col items-center text-center relative overflow-hidden">
+            <div class="w-16 h-16 rounded-2xl bg-white/80 shadow-sm flex items-center justify-center mb-3">
+              <!-- SVG Giọt nhiên liệu & Bình xăng -->
+              <svg viewBox="0 0 64 64" class="w-11 h-11">
+                <path d="M32 8 C32 8 14 28 14 40 C14 50 22 58 32 58 C42 58 50 50 50 40 C50 28 32 8 32 8 Z" fill="#d97706" />
+                <path d="M26 32 C23 36 22 41 24 45" stroke="#fef3c7" stroke-width="3" stroke-linecap="round" fill="none" />
+              </svg>
+            </div>
+            <h3 class="text-xl font-extrabold text-slate-900">Nhiên liệu</h3>
+            <p class="text-base italic font-medium text-slate-700 mt-1">(Hóa năng)</p>
+            <div class="mt-3 text-xs bg-white/70 px-3 py-1.5 rounded-xl text-slate-700 font-medium">
+              Xăng, dầu Diesel hoặc khí gas chứa năng lượng hóa học.
+            </div>
+          </div>
+
+          <!-- MŨI TÊN CHUYỂN HÓA 1 -> 2 -->
+          <div class="lg:col-span-1 flex flex-col items-center justify-center py-2">
+            <div class="relative w-full h-8 flex items-center justify-center">
+              <!-- Thanh mũi tên ngang trên desktop, dọc trên mobile -->
+              <div class="hidden lg:block w-full h-2 bg-sky-200 rounded-full relative overflow-hidden">
+                <div id="flow-1" class="w-4 h-2 bg-sky-600 rounded-full animate-flow"></div>
+              </div>
+              <svg class="hidden lg:block w-6 h-6 text-sky-600 -ml-2 shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd" />
+              </svg>
+              <!-- Mobile arrow -->
+              <svg class="lg:hidden w-8 h-8 text-sky-600 animate-bounce" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M16.707 10.293a1 1 0 010 1.414l-6 6a1 1 0 01-1.414 0l-6-6a1 1 0 111.414-1.414L9 14.586V3a1 1 0 012 0v11.586l4.293-4.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+              </svg>
+            </div>
+          </div>
+
+          <!-- KHỐI 2: ĐỐT CHÁY (HÓA NĂNG -> NHIỆT NĂNG) -->
+          <div id="energy-box-1" onclick="setEnergyStage(1)" class="lg:col-span-3 cursor-pointer rounded-3xl p-6 bg-[#ebd275] border-2 border-yellow-400 transition-all duration-300 flex flex-col items-center text-center relative overflow-hidden">
+            <div class="w-16 h-16 rounded-2xl bg-white/80 shadow-sm flex items-center justify-center mb-3">
+              <!-- SVG Ngọn lửa đốt cháy trong buồng đốt -->
+              <svg viewBox="0 0 64 64" class="w-11 h-11 flame-anim">
+                <path d="M32 6 C32 6 48 22 48 38 C48 48 41 56 32 56 C23 56 16 48 16 38 C16 28 24 20 24 20 C24 20 23 28 28 28 C26 18 32 6 32 6 Z" fill="#ea580c" />
+                <path d="M32 24 C32 24 40 33 40 42 C40 48 36 52 32 52 C28 52 24 48 24 42 C24 36 32 24 32 24 Z" fill="#fef08a" />
+              </svg>
+            </div>
+            <h3 class="text-xl font-extrabold text-slate-900">Đốt cháy</h3>
+            <p class="text-base italic font-medium text-slate-800 mt-1">(Hóa năng → Nhiệt năng)</p>
+            <div class="mt-3 text-xs bg-white/75 px-3 py-1.5 rounded-xl text-slate-800 font-medium">
+              Nhiên liệu cháy bên trong xi lanh tạo nhiệt độ và áp suất cao.
+            </div>
+          </div>
+
+          <!-- MŨI TÊN CHUYỂN HÓA 2 -> 3 -->
+          <div class="lg:col-span-1 flex flex-col items-center justify-center py-2">
+            <div class="relative w-full h-8 flex items-center justify-center">
+              <div class="hidden lg:block w-full h-2 bg-sky-200 rounded-full relative overflow-hidden">
+                <div id="flow-2" class="w-4 h-2 bg-orange-600 rounded-full animate-flow" style="animation-delay: 0.8s;"></div>
+              </div>
+              <svg class="hidden lg:block w-6 h-6 text-sky-600 -ml-2 shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd" />
+              </svg>
+              <svg class="lg:hidden w-8 h-8 text-sky-600 animate-bounce" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M16.707 10.293a1 1 0 010 1.414l-6 6a1 1 0 01-1.414 0l-6-6a1 1 0 111.414-1.414L9 14.586V3a1 1 0 012 0v11.586l4.293-4.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+              </svg>
+            </div>
+          </div>
+
+          <!-- KHỐI 3: GIÃN NỞ SINH CÔNG (CƠ NĂNG) -->
+          <div id="energy-box-2" onclick="setEnergyStage(2)" class="lg:col-span-3 cursor-pointer rounded-3xl p-6 bg-[#a9d4be] border-2 border-emerald-400 transition-all duration-300 flex flex-col items-center text-center relative overflow-hidden">
+            <div class="w-16 h-16 rounded-2xl bg-white/80 shadow-sm flex items-center justify-center mb-3">
+              <!-- SVG Bánh răng / Cơ năng -->
+              <svg viewBox="0 0 64 64" class="w-11 h-11" id="gear-icon">
+                <circle cx="32" cy="32" r="14" fill="none" stroke="#047857" stroke-width="6" stroke-dasharray="7 4" />
+                <circle cx="32" cy="32" r="8" fill="#059669" />
+                <circle cx="32" cy="32" r="3" fill="#ffffff" />
+              </svg>
+            </div>
+            <h3 class="text-xl font-extrabold text-slate-900">Giãn nở sinh công</h3>
+            <p class="text-base italic font-medium text-slate-800 mt-1">(Cơ năng)</p>
+            <div class="mt-3 text-xs bg-white/75 px-3 py-1.5 rounded-xl text-slate-800 font-medium">
+              Khí cháy giãn nở đẩy pít tông dịch chuyển, làm quay trục khuỷu.
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Thanh giải thích chi tiết từng bước đang chọn -->
+        <div id="energy-detail-banner" class="mt-6 bg-slate-50 border border-slate-200 rounded-2xl p-4 flex items-center gap-3 text-sm sm:text-base text-slate-700">
+          <span class="w-8 h-8 rounded-full bg-sky-600 text-white font-bold flex items-center justify-center shrink-0">💡</span>
+          <p id="energy-detail-text">
+            <strong>Giai đoạn 1 – Nhiên liệu (Hóa năng):</strong> Hỗn hợp nhiên liệu và không khí (hoặc nhiên liệu Diesel) được đưa vào bên trong xi lanh động cơ.
+          </p>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ===================================================================== -->
+    <!-- PHẦN II: PHÂN LOẠI ĐỘNG CƠ ĐỐT TRONG -->
+    <!-- ===================================================================== -->
+    <section id="section-2" class="tab-section hidden space-y-6">
+      <!-- Giới thiệu mục II -->
+      <div class="bg-white rounded-3xl p-6 shadow-sm border border-sky-100">
+        <div class="flex items-center gap-3 mb-3">
+          <span class="px-3.5 py-1.5 rounded-xl bg-purple-700 text-white font-extrabold text-sm sm:text-base tracking-wide shadow-sm">
+            II – PHÂN LOẠI ĐỘNG CƠ ĐỐT TRONG
+          </span>
+        </div>
+        <p class="text-slate-700 text-sm sm:text-base leading-relaxed">
+          Có nhiều loại động cơ, trong đó <strong class="text-sky-800">động cơ pít tông chuyển động tịnh tiến</strong> là loại động cơ phổ biến nhất. Loại động cơ này được phân loại dựa trên <strong>3 tiêu chí chính</strong> sau:
+        </p>
+
+        <!-- 3 Thẻ tiêu chí phân loại -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-5">
+          <!-- Tiêu chí 1: Theo nhiên liệu -->
+          <div class="rounded-2xl bg-gradient-to-br from-amber-50 to-orange-50 border border-amber-200 p-5 shadow-sm hover:shadow-md transition">
+            <div class="flex items-center gap-2.5 mb-3">
+              <span class="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center font-extrabold text-lg">⛽</span>
+              <h3 class="font-extrabold text-slate-800 text-base">1. Theo nhiên liệu sử dụng</h3>
+            </div>
+            <ul class="space-y-2 text-sm text-slate-700">
+              <li class="flex items-center gap-2 bg-white/80 px-3 py-2 rounded-xl border border-amber-100">
+                <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                <span><strong>Động cơ xăng:</strong> Dùng bu gi bật tia lửa điện đốt cháy hòa khí.</span>
+              </li>
+              <li class="flex items-center gap-2 bg-white/80 px-3 py-2 rounded-xl border border-amber-100">
+                <span class="w-2 h-2 rounded-full bg-orange-600"></span>
+                <span><strong>Động cơ Diesel:</strong> Nhiên liệu tự bốc cháy dưới áp suất, nhiệt độ cao.</span>
+              </li>
+              <li class="flex items-center gap-2 bg-white/80 px-3 py-2 rounded-xl border border-amber-100">
+                <span class="w-2 h-2 rounded-full bg-sky-500"></span>
+                <span><strong>Động cơ gas:</strong> Sử dụng khí đốt hóa lỏng (LPG/CNG), ít khí thải.</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Tiêu chí 2: Theo số hành trình -->
+          <div class="rounded-2xl bg-gradient-to-br from-sky-50 to-indigo-50 border border-sky-200 p-5 shadow-sm hover:shadow-md transition">
+            <div class="flex items-center gap-2.5 mb-3">
+              <span class="w-9 h-9 rounded-xl bg-sky-600 text-white flex items-center justify-center font-extrabold text-lg">🔄</span>
+              <h3 class="font-extrabold text-slate-800 text-base">2. Theo số hành trình pít tông</h3>
+            </div>
+            <p class="text-xs text-slate-500 mb-2.5 italic">(Số hành trình trong một chu trình công tác)</p>
+            <ul class="space-y-2.5 text-sm text-slate-700">
+              <li class="bg-white/85 p-3 rounded-xl border border-sky-100">
+                <div class="font-bold text-sky-800">• Động cơ 4 kì</div>
+                <p class="text-xs text-slate-600 mt-1">Pít tông thực hiện 4 hành trình (Nạp – Nén – Cháy giãn nở – Thải), trục khuỷu quay 2 vòng (720°).</p>
+              </li>
+              <li class="bg-white/85 p-3 rounded-xl border border-sky-100">
+                <div class="font-bold text-indigo-800">• Động cơ 2 kì</div>
+                <p class="text-xs text-slate-600 mt-1">Pít tông thực hiện 2 hành trình trong 1 chu trình, trục khuỷu quay 1 vòng (360°).</p>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Tiêu chí 3: Theo cách bố trí xi lanh -->
+          <div class="rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-50 border border-emerald-200 p-5 shadow-sm hover:shadow-md transition">
+            <div class="flex items-center gap-2.5 mb-3">
+              <span class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-extrabold text-lg">⚙️</span>
+              <h3 class="font-extrabold text-slate-800 text-base">3. Theo cách bố trí xi lanh</h3>
+            </div>
+            <p class="text-xs text-slate-500 mb-2.5 italic">(Minh họa trực quan ở Hình 17.3 bên dưới)</p>
+            <ul class="space-y-2 text-sm text-slate-700">
+              <li class="flex items-center gap-2 bg-white/80 px-3 py-2 rounded-xl border border-emerald-100">
+                <span class="font-extrabold text-emerald-700">a)</span>
+                <span><strong>Động cơ hình sao:</strong> Các xi lanh xếp tỏa tròn quanh trục khuỷu (máy bay cánh quạt).</span>
+              </li>
+              <li class="flex items-center gap-2 bg-white/80 px-3 py-2 rounded-xl border border-emerald-100">
+                <span class="font-extrabold text-emerald-700">b)</span>
+                <span><strong>Động cơ chữ V:</strong> Hai hàng xi lanh đặt nghiêng tạo góc chữ V (xe thể thao, tải nặng).</span>
+              </li>
+              <li class="flex items-center gap-2 bg-white/80 px-3 py-2 rounded-xl border border-emerald-100">
+                <span class="font-extrabold text-emerald-700">c)</span>
+                <span><strong>Động cơ thẳng hàng:</strong> Các xi lanh xếp thẳng một hàng (phổ biến trên ô tô con).</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mô phỏng động Hình 17.3: Một số cách bố trí xi lanh của động cơ đốt trong -->
+      <div class="bg-white rounded-3xl p-6 shadow-md border border-slate-200/80">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5 pb-4 border-b border-slate-100">
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-800 flex items-center gap-2">
+              <span>🎬</span> Mô phỏng chuyển động: Một số cách bố trí xi lanh
+            </h2>
+            <p class="text-sm text-slate-500 italic mt-0.5">Hình 17.3. Một số cách bố trí xi lanh của động cơ đốt trong</p>
+          </div>
+
+          <!-- Điều khiển tốc độ & bật/tắt -->
+          <div class="flex flex-wrap items-center gap-3 bg-slate-100 px-4 py-2 rounded-2xl">
+            <button onclick="toggleLayoutsPlay()" id="btn-layouts-play" class="px-3.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs sm:text-sm transition shadow-sm">
+              ⏸ Tạm dừng
+            </button>
+            <div class="flex items-center gap-2">
+              <label for="layout-speed" class="text-xs font-bold text-slate-600">Tốc độ:</label>
+              <input id="layout-speed" type="range" min="0.5" max="3" step="0.25" value="1.5" class="w-24 cursor-pointer">
+            </div>
+          </div>
+        </div>
+
+        <!-- 3 Canvas mô phỏng tương ứng a, b, c trong Hình 17.3 -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <!-- a) Động cơ hình sao -->
+          <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 flex flex-col items-center">
+            <div class="w-full aspect-square max-w-[280px] bg-white rounded-xl border border-slate-200 shadow-inner overflow-hidden relative">
+              <canvas id="canvas-star" class="w-full h-full block"></canvas>
+            </div>
+            <div class="mt-3 text-center">
+              <span class="inline-block px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-800 font-extrabold text-xs mb-1">a) Động cơ hình sao</span>
+              <p class="text-xs text-slate-600">5 xi lanh bố trí đối xứng quanh một chốt khuỷu chung.</p>
+            </div>
+          </div>
+
+          <!-- b) Động cơ chữ V -->
+          <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 flex flex-col items-center">
+            <div class="w-full aspect-square max-w-[280px] bg-white rounded-xl border border-slate-200 shadow-inner overflow-hidden relative">
+              <canvas id="canvas-vee" class="w-full h-full block"></canvas>
+            </div>
+            <div class="mt-3 text-center">
+              <span class="inline-block px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800 font-extrabold text-xs mb-1">b) Động cơ chữ V</span>
+              <p class="text-xs text-slate-600">Hai dãy xi lanh đặt nghiêng góc 60° chung trục khuỷu.</p>
+            </div>
+          </div>
+
+          <!-- c) Động cơ thẳng hàng -->
+          <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 flex flex-col items-center">
+            <div class="w-full aspect-square max-w-[280px] bg-white rounded-xl border border-slate-200 shadow-inner overflow-hidden relative">
+              <canvas id="canvas-inline" class="w-full h-full block"></canvas>
+            </div>
+            <div class="mt-3 text-center">
+              <span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-extrabold text-xs mb-1">c) Động cơ thẳng hàng</span>
+              <p class="text-xs text-slate-600">Các xi lanh xếp thẳng đứng trên cùng một mặt phẳng.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ===================================================================== -->
+    <!-- PHẦN III: CẤU TẠO CHUNG CỦA ĐỘNG CƠ ĐỐT TRONG (VIDEO MÔ PHỎNG) -->
+    <!-- ===================================================================== -->
+    <section id="section-3" class="tab-section hidden space-y-6">
+      
+      <!-- Danh sách 2 cơ cấu và 7 hệ thống chính -->
+      <div class="bg-white rounded-3xl p-6 shadow-sm border border-sky-100">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <span class="inline-block w-fit px-3.5 py-1.5 rounded-xl bg-purple-700 text-white font-extrabold text-sm sm:text-base tracking-wide shadow-sm">
+            III – CẤU TẠO CHUNG CỦA ĐỘNG CƠ ĐỐT TRONG
+          </span>
+          <span class="text-xs font-semibold text-slate-500">Gồm 2 cơ cấu chính và các hệ thống phụ trợ</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <!-- 2 Cơ cấu chính -->
+          <div class="lg:col-span-4 bg-gradient-to-br from-sky-50 to-blue-50 border border-sky-200 rounded-2xl p-4">
+            <h3 class="font-extrabold text-sky-900 text-sm uppercase tracking-wider mb-3 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-sky-600"></span> Hai cơ cấu chính
+            </h3>
+            <ul class="space-y-2 text-sm font-semibold text-slate-800">
+              <li class="bg-white px-3.5 py-2.5 rounded-xl shadow-xs border border-sky-100 flex items-center gap-2.5">
+                <span class="w-6 h-6 rounded-lg bg-sky-600 text-white text-xs font-bold flex items-center justify-center">1</span>
+                <span>Cơ cấu trục khuỷu thanh truyền</span>
+              </li>
+              <li class="bg-white px-3.5 py-2.5 rounded-xl shadow-xs border border-sky-100 flex items-center gap-2.5">
+                <span class="w-6 h-6 rounded-lg bg-sky-600 text-white text-xs font-bold flex items-center justify-center">2</span>
+                <span>Cơ cấu phối khí</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Thân máy, nắp máy và các hệ thống -->
+          <div class="lg:col-span-8 bg-slate-50 border border-slate-200 rounded-2xl p-4">
+            <h3 class="font-extrabold text-slate-800 text-sm uppercase tracking-wider mb-3 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Khung vỏ & Các hệ thống chính
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm text-slate-700">
+              <div class="bg-white px-3 py-2 rounded-xl border border-slate-200/80 flex items-center gap-2">
+                <span class="text-amber-600 font-bold">▪</span> <span>Thân máy, nắp máy</span>
+              </div>
+              <div class="bg-white px-3 py-2 rounded-xl border border-slate-200/80 flex items-center gap-2">
+                <span class="text-amber-600 font-bold">▪</span> <span>Hệ thống bôi trơn</span>
+              </div>
+              <div class="bg-white px-3 py-2 rounded-xl border border-slate-200/80 flex items-center gap-2">
+                <span class="text-amber-600 font-bold">▪</span> <span>Hệ thống làm mát</span>
+              </div>
+              <div class="bg-white px-3 py-2 rounded-xl border border-slate-200/80 flex items-center gap-2">
+                <span class="text-amber-600 font-bold">▪</span> <span>Hệ thống cung cấp nhiên liệu và không khí</span>
+              </div>
+              <div class="bg-white px-3 py-2 rounded-xl border border-slate-200/80 flex items-center gap-2">
+                <span class="text-orange-600 font-bold">▪</span> <span>Hệ thống đánh lửa <em>(riêng cho động cơ xăng)</em></span>
+              </div>
+              <div class="bg-white px-3 py-2 rounded-xl border border-slate-200/80 flex items-center gap-2">
+                <span class="text-amber-600 font-bold">▪</span> <span>Hệ thống khởi động</span>
+              </div>
+              <div class="bg-white px-3 py-2 rounded-xl border border-slate-200/80 flex items-center gap-2 sm:col-span-2">
+                <span class="text-amber-600 font-bold">▪</span> <span>Hệ thống xử lí khí thải</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- VIDEO MÔ PHỎNG SINH ĐỘNG HÌNH 17.4 -->
+      <div class="bg-white rounded-3xl p-5 sm:p-7 shadow-lg border border-slate-200">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-5 pb-4 border-b border-slate-100">
+          <div>
+            <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-red-100 text-red-700 text-xs font-extrabold uppercase tracking-wider mb-1">
+              <span class="w-2 h-2 rounded-full bg-red-600 animate-ping"></span> Video Mô Phỏng Trực Quan 4 Kì
+            </div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-800">
+              Sơ đồ cấu tạo và nguyên lí làm việc động cơ đốt trong kiểu pít tông
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-500 italic">Hình 17.4. Sơ đồ cấu tạo động cơ đốt trong kiểu pít tông (Nhấp vào số 1–10 để xem chi tiết từng bộ phận)</p>
+          </div>
+
+          <!-- Chọn nhanh 4 kì -->
+          <div class="flex flex-wrap gap-1.5">
+            <button onclick="jumpToStroke(0)" id="stroke-btn-0" class="stroke-btn px-3 py-1.5 rounded-xl text-xs font-bold border transition bg-sky-100 border-sky-400 text-sky-900">
+              Kì 1: Nạp
+            </button>
+            <button onclick="jumpToStroke(1)" id="stroke-btn-1" class="stroke-btn px-3 py-1.5 rounded-xl text-xs font-bold border transition bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100">
+              Kì 2: Nén
+            </button>
+            <button onclick="jumpToStroke(2)" id="stroke-btn-2" class="stroke-btn px-3 py-1.5 rounded-xl text-xs font-bold border transition bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100">
+              Kì 3: Cháy - Giãn nở
+            </button>
+            <button onclick="jumpToStroke(3)" id="stroke-btn-3" class="stroke-btn px-3 py-1.5 rounded-xl text-xs font-bold border transition bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100">
+              Kì 4: Thải
+            </button>
+          </div>
+        </div>
+
+        <!-- Khung chính Video Canvas + Bảng chú thích 1..10 -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          
+          <!-- Cột trái: Trình phát Video mô phỏng động cơ (7 cột) -->
+          <div class="lg:col-span-7 flex flex-col">
+            <div class="bg-slate-900 rounded-2xl overflow-hidden shadow-xl border-2 border-slate-800 relative">
+              <!-- Thanh trạng thái trên đầu Video -->
+              <div class="bg-slate-800/90 px-4 py-2.5 flex items-center justify-between text-white border-b border-slate-700">
+                <div class="flex items-center gap-2">
+                  <span id="stroke-badge" class="px-2.5 py-0.5 rounded-md text-xs font-extrabold bg-sky-500 text-white">
+                    KÌ 1: NẠP
+                  </span>
+                  <span id="crank-angle-display" class="text-xs font-mono text-slate-300">Góc quay: 0°</span>
+                </div>
+                <div class="text-xs text-amber-300 font-semibold" id="stroke-valve-status">
+                  Xu páp nạp: MỞ • Xu páp thải: ĐÓNG
+                </div>
+              </div>
+
+              <!-- Canvas hiển thị động cơ cắt bổ chuẩn Hình 17.4 -->
+              <div class="w-full aspect-[4/4.3] bg-gradient-to-b from-slate-100 to-slate-200 relative">
+                <canvas id="engine-video-canvas" class="w-full h-full block cursor-pointer"></canvas>
+              </div>
+
+              <!-- Thanh điều khiển trình phát Video (Video Player Controls) -->
+              <div class="bg-slate-900 px-4 py-3 text-white space-y-2.5">
+                <!-- Thanh tua góc quay 0° -> 720° -->
+                <div class="flex items-center gap-3">
+                  <span class="text-[11px] font-mono text-slate-400 w-8">0°</span>
+                  <input id="video-scrubber" type="range" min="0" max="720" step="1" value="0" class="flex-1 h-1.5 bg-slate-700 rounded-lg cursor-pointer">
+                  <span class="text-[11px] font-mono text-slate-400 w-10 text-right">720°</span>
+                </div>
+
+                <!-- Các nút điều khiển Play/Pause, Step, Speed -->
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <button onclick="toggleEngineVideo()" id="btn-video-play" class="px-4 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs sm:text-sm flex items-center gap-1.5 transition shadow">
+                      <span id="video-play-icon">⏸</span>
+                      <span id="video-play-text">Tạm dừng</span>
+                    </button>
+                    <button onclick="stepEngineAngle(-15)" title="Lùi 15 độ" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition">
+                      ⏪ -15°
+                    </button>
+                    <button onclick="stepEngineAngle(15)" title="Tiến 15 độ" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition">
+                      +15° ⏩
+                    </button>
+                  </div>
+
+                  <!-- Tốc độ phát -->
+                  <div class="flex items-center gap-1.5 text-xs">
+                    <span class="text-slate-400 font-medium">Tốc độ:</span>
+                    <button onclick="setEngineSpeed(0.4)" id="spd-0.4" class="spd-btn px-2 py-1 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700 font-bold">0.5x</button>
+                    <button onclick="setEngineSpeed(1.0)" id="spd-1" class="spd-btn px-2 py-1 rounded-lg bg-sky-600 text-white font-bold">1x</button>
+                    <button onclick="setEngineSpeed(2.0)" id="spd-2" class="spd-btn px-2 py-1 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700 font-bold">2x</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cột phải: Bảng chú thích 10 bộ phận tương tác (5 cột) -->
+          <div class="lg:col-span-5 flex flex-col justify-between space-y-4">
+            <div class="bg-slate-50 rounded-2xl p-4 sm:p-5 border border-slate-200">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="font-extrabold text-slate-800 text-base">Chú thích các bộ phận (1 – 10)</h3>
+                <button onclick="selectPart(null)" class="text-xs text-sky-600 hover:underline font-semibold">Bỏ chọn</button>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-1.5" id="parts-list">
+                <!-- Danh sách 10 bộ phận khớp 100% với Hình 17.4 -->
+              </div>
+            </div>
+
+            <!-- Hộp giải thích chức năng bộ phận đang được chọn -->
+            <div id="part-info-card" class="bg-gradient-to-br from-sky-50 to-amber-50 rounded-2xl p-4 border-2 border-sky-200 shadow-sm transition-all">
+              <div class="flex items-center gap-2.5 mb-1.5">
+                <span id="part-info-num" class="w-7 h-7 rounded-full bg-sky-600 text-white font-extrabold text-sm flex items-center justify-center">4</span>
+                <h4 id="part-info-title" class="font-extrabold text-sky-950 text-base">Pít tông</h4>
+              </div>
+              <p id="part-info-desc" class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                Cùng với xi lanh và nắp máy tạo thành không gian làm việc (buồng cháy). Nhận lực đẩy của khí cháy để truyền qua thanh truyền làm quay trục khuỷu, và nhận lực từ trục khuỷu để thực hiện các quá trình nạp, nén, thải.
+              </p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-white border-t border-slate-200 py-4 px-4 mt-8">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <div class="font-semibold text-slate-700">
+        TRƯỜNG THPT TRẦN QUỐC TOẢN (ĐỒNG THÁP) • Tổ Công nghệ - Tin học
+      </div>
+      <div>
+        Thiết kế mô phỏng dạy học: <strong class="text-sky-700">GV. NGUYỄN THỊ KIM NGÂN</strong>
+      </div>
+    </div>
+  </footer>
+
+  <!-- JAVASCRIPT LOGIC -->
+  <script>
+    // =========================================================================
+    // 1. QUẢN LÝ CHUYỂN TAB (I, II, III)
+    // =========================================================================
+    let currentTab = 1;
+
+    function switchTab(tabIndex) {
+      currentTab = tabIndex;
+      // Ẩn tất cả section
+      document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+      // Hiển thị section được chọn
+      document.getElementById(`section-${tabIndex}`).classList.remove('hidden');
+
+      // Cập nhật trạng thái nút Tab
+      document.querySelectorAll('.tab-btn').forEach((btn, idx) => {
+        const badge = btn.querySelector('span');
+        if (idx + 1 === tabIndex) {
+          btn.className = 'tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all duration-200 flex items-center gap-1.5 bg-white text-sky-800 shadow-md';
+          badge.className = 'w-5 h-5 rounded-full bg-sky-100 text-sky-700 flex items-center justify-center text-xs font-extrabold';
+        } else {
+          btn.className = 'tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all duration-200 flex items-center gap-1.5 text-white hover:bg-white/15';
+          badge.className = 'w-5 h-5 rounded-full bg-white/20 text-white flex items-center justify-center text-xs font-extrabold';
+        }
+      });
+
+      // Resize lại canvas nếu chuyển sang Tab 2 hoặc Tab 3
+      if (tabIndex === 2) {
+        resizeLayoutCanvases();
+      } else if (tabIndex === 3) {
+        resizeEngineCanvas();
+      }
+    }
+
+    // =========================================================================
+    // 2. PHẦN I: MÔ PHỎNG QUÁ TRÌNH CHUYỂN HÓA NĂNG LƯỢNG (HÌNH 17.2)
+    // =========================================================================
+    let energyStage = 0;
+    let energyAuto = true;
+    let energyTimer = null;
+
+    const energyDescriptions = [
+      "<strong>Giai đoạn 1 – Nhiên liệu (Hóa năng):</strong> Nhiên liệu (xăng, dầu Diesel hoặc khí gas) mang năng lượng hóa học được cung cấp vào bên trong xi lanh của động cơ.",
+      "<strong>Giai đoạn 2 – Đốt cháy (Hóa năng → Nhiệt năng):</strong> Nhiên liệu được đốt cháy ngay trong xi lanh, giải phóng nhiệt lượng lớn làm tăng mạnh nhiệt độ và áp suất của môi chất.",
+      "<strong>Giai đoạn 3 – Giãn nở sinh công (Cơ năng):</strong> Khí cháy có áp suất cao giãn nở, đẩy pít tông chuyển động tịnh tiến và làm quay trục khuỷu để sinh ra công cơ học."
+    ];
+
+    function setEnergyStage(stage) {
+      energyStage = stage;
+      for (let i = 0; i < 3; i++) {
+        const box = document.getElementById(`energy-box-${i}`);
+        if (i === stage) {
+          box.classList.add('active-stage-glow', 'scale-[1.03]', 'ring-4', 'ring-sky-400/50');
+        } else {
+          box.classList.remove('active-stage-glow', 'scale-[1.03]', 'ring-4', 'ring-sky-400/50');
+        }
+      }
+      document.getElementById('energy-detail-text').innerHTML = energyDescriptions[stage];
+
+      // Xoay bánh răng nhẹ ở giai đoạn 3
+      const gear = document.getElementById('gear-icon');
+      if (gear) {
+        gear.style.transition = 'transform 0.8s ease-out';
+        gear.style.transform = stage === 2 ? 'rotate(180deg)' : 'rotate(0deg)';
+      }
+    }
+
+    function startEnergyCycle() {
+      if (energyTimer) clearInterval(energyTimer);
+      energyTimer = setInterval(() => {
+        if (energyAuto && currentTab === 1) {
+          setEnergyStage((energyStage + 1) % 3);
+        }
+      }, 2400);
+    }
+
+    function toggleEnergyAuto() {
+      energyAuto = !energyAuto;
+      const icon = document.getElementById('energy-auto-icon');
+      const text = document.getElementById('energy-auto-text');
+      if (energyAuto) {
+        icon.textContent = '⏸';
+        text.textContent = 'Tạm dừng chu trình';
+      } else {
+        icon.textContent = '▶';
+        text.textContent = 'Chạy tự động';
+      }
+    }
+
+    // =========================================================================
+    // 3. PHẦN II: MÔ PHỎNG CÁC CÁCH BỐ TRÍ XI LANH (HÌNH 17.3)
+    // =========================================================================
+    let layoutsPlaying = true;
+    let layoutAngle = 0;
+
+    function toggleLayoutsPlay() {
+      layoutsPlaying = !layoutsPlaying;
+      const btn = document.getElementById('btn-layouts-play');
+      btn.textContent = layoutsPlaying ? '⏸ Tạm dừng' : '▶ Tiếp tục';
+    }
+
+    function resizeLayoutCanvases() {
+      ['canvas-star', 'canvas-vee', 'canvas-inline'].forEach(id => {
+        const canvas = document.getElementById(id);
+        if (!canvas) return;
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = rect.width * dpr;
+        canvas.height = rect.height * dpr;
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      });
+    }
+
+    // Hàm hỗ trợ vẽ 1 cụm xi lanh - pít tông - thanh truyền theo góc nghiêng alpha
+    function drawCylinderAssembly(ctx, cx, cy, crankR, conrodL, crankAngle, cylAngle, cylWidth, cylLength, boreColor) {
+      // Vị trí chốt khuỷu
+      const pinX = cx + crankR * Math.cos(crankAngle);
+      const pinY = cy + crankR * Math.sin(crankAngle);
+
+      // Vector hướng trục xi lanh
+      const ux = Math.cos(cylAngle);
+      const uy = Math.sin(cylAngle);
+
+      // Chiếu chốt khuỷu lên trục xi lanh
+      const dx = pinX - cx;
+      const dy = pinY - cy;
+      const proj = dx * ux + dy * uy;
+      const perpSq = (dx * dx + dy * dy) - proj * proj;
+      const distPiston = proj + Math.sqrt(Math.max(0, conrodL * conrodL - perpSq));
+
+      const pistonX = cx + distPiston * ux;
+      const pistonY = cy + distPiston * uy;
+
+      ctx.save();
+      // Vẽ vỏ xi lanh cố định theo góc cylAngle
+      ctx.translate(cx, cy);
+      ctx.rotate(cylAngle);
+
+      const minR = conrodL - crankR - 12;
+      const maxR = conrodL + crankR + 22;
+
+      // Nền buồng xi lanh
+      ctx.fillStyle = boreColor || '#f1f5f9';
+      ctx.fillRect(minR, -cylWidth / 2, maxR - minR, cylWidth);
+
+      // Thành xi lanh
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(minR, -cylWidth / 2);
+      ctx.lineTo(maxR, -cylWidth / 2);
+      ctx.lineTo(maxR, cylWidth / 2);
+      ctx.lineTo(minR, cylWidth / 2);
+      ctx.stroke();
+
+      // Buồng cháy phía đỉnh xi lanh (đổi màu nhẹ khi pít tông lên gần đỉnh)
+      const compressionRatio = Math.max(0, (distPiston - (conrodL - crankR)) / (2 * crankR));
+      if (compressionRatio > 0.85) {
+        ctx.fillStyle = 'rgba(249, 115, 22, 0.35)';
+        ctx.fillRect(distPiston + 14, -cylWidth / 2 + 2, maxR - (distPiston + 14) - 2, cylWidth - 4);
+      }
+
+      // Vẽ Pít tông
+      const pHeight = 24;
+      ctx.fillStyle = '#94a3b8';
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.roundRect(distPiston - pHeight / 2, -cylWidth / 2 + 2, pHeight, cylWidth - 4, 3);
+      ctx.fill();
+      ctx.stroke();
+
+      // Xéc măng pít tông
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(distPiston + 6, -cylWidth / 2 + 2);
+      ctx.lineTo(distPiston + 6, cylWidth / 2 - 2);
+      ctx.moveTo(distPiston + 9, -cylWidth / 2 + 2);
+      ctx.lineTo(distPiston + 9, cylWidth / 2 - 2);
+      ctx.stroke();
+
+      ctx.restore();
+
+      // Vẽ Thanh truyền nối chốt khuỷu (pinX, pinY) với chốt pít tông (pistonX, pistonY)
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(pinX, pinY);
+      ctx.lineTo(pistonX, pistonY);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(pinX, pinY);
+      ctx.lineTo(pistonX, pistonY);
+      ctx.stroke();
+
+      // Chốt pít tông
+      ctx.fillStyle = '#0284c7';
+      ctx.beginPath();
+      ctx.arc(pistonX, pistonY, 4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function drawStarEngine(angle) {
+      const canvas = document.getElementById('canvas-star');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      ctx.clearRect(0, 0, w, h);
+
+      const cx = w / 2;
+      const cy = h / 2;
+      const scale = Math.min(w, h) / 280;
+      const crankR = 20 * scale;
+      const conrodL = 62 * scale;
+      const cylW = 30 * scale;
+
+      // Vỏ các te trung tâm
+      ctx.fillStyle = '#cbd5e1';
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 46 * scale, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // 5 xi lanh bố trí hình sao (cách nhau 72 độ)
+      const numCyls = 5;
+      for (let i = 0; i < numCyls; i++) {
+        const cylAngle = -Math.PI / 2 + (i * 2 * Math.PI) / numCyls;
+        drawCylinderAssembly(ctx, cx, cy, crankR, conrodL, angle, cylAngle, cylW, 45 * scale, '#f8fafc');
+      }
+
+      // Má khuỷu & chốt khuỷu trung tâm
+      const pinX = cx + crankR * Math.cos(angle);
+      const pinY = cy + crankR * Math.sin(angle);
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 7 * scale;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(pinX, pinY);
+      ctx.stroke();
+
+      ctx.fillStyle = '#f59e0b';
+      ctx.beginPath();
+      ctx.arc(pinX, pinY, 6 * scale, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#0284c7';
+      ctx.beginPath();
+      ctx.arc(cx, cy, 7 * scale, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function drawVeeEngine(angle) {
+      const canvas = document.getElementById('canvas-vee');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      ctx.clearRect(0, 0, w, h);
+
+      const cx = w / 2;
+      const cy = h * 0.68;
+      const scale = Math.min(w, h) / 280;
+      const crankR = 24 * scale;
+      const conrodL = 74 * scale;
+      const cylW = 36 * scale;
+
+      // Vỏ các te dưới
+      ctx.fillStyle = '#cbd5e1';
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 48 * scale, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // 2 xi lanh tạo thành chữ V (-125 độ và -55 độ)
+      const leftAngle = -Math.PI / 2 - Math.PI / 5.2;
+      const rightAngle = -Math.PI / 2 + Math.PI / 5.2;
+
+      drawCylinderAssembly(ctx, cx, cy, crankR, conrodL, angle, leftAngle, cylW, 50 * scale, '#f0f9ff');
+      drawCylinderAssembly(ctx, cx, cy, crankR, conrodL, angle, rightAngle, cylW, 50 * scale, '#f0f9ff');
+
+      // Trục khuỷu
+      const pinX = cx + crankR * Math.cos(angle);
+      const pinY = cy + crankR * Math.sin(angle);
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 8 * scale;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(pinX, pinY);
+      ctx.stroke();
+
+      ctx.fillStyle = '#f59e0b';
+      ctx.beginPath();
+      ctx.arc(pinX, pinY, 6 * scale, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#0284c7';
+      ctx.beginPath();
+      ctx.arc(cx, cy, 7 * scale, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function drawInlineEngine(angle) {
+      const canvas = document.getElementById('canvas-inline');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      ctx.clearRect(0, 0, w, h);
+
+      const scale = Math.min(w, h) / 280;
+      const crankR = 20 * scale;
+      const conrodL = 62 * scale;
+      const cylW = 30 * scale;
+      const baseY = h * 0.72;
+
+      // Vẽ 4 xi lanh thẳng hàng (nhìn mặt cắt dọc 4 xi lanh)
+      const phases = [0, Math.PI, Math.PI, 0]; // Thứ tự nổ 1-3-4-2
+      const startX = w * 0.2;
+      const spacing = (w * 0.6) / 3;
+
+      // Đường tâm trục khuỷu ngang
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 6 * scale;
+      ctx.beginPath();
+      ctx.moveTo(startX - 24 * scale, baseY);
+      ctx.lineTo(startX + 3 * spacing + 24 * scale, baseY);
+      ctx.stroke();
+
+      for (let i = 0; i < 4; i++) {
+        const cx = startX + i * spacing;
+        const cAngle = angle + phases[i];
+
+        // Vẽ xi lanh thẳng đứng (-PI/2)
+        drawCylinderAssembly(ctx, cx, baseY, crankR, conrodL, cAngle, -Math.PI / 2, cylW, 45 * scale, '#ecfdf5');
+
+        // Má khuỷu
+        const pinX = cx + crankR * Math.cos(cAngle) * 0.35; // chiếu góc nghiêng 3D nhẹ
+        const pinY = baseY + crankR * Math.sin(cAngle);
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 5 * scale;
+        ctx.beginPath();
+        ctx.moveTo(cx, baseY);
+        ctx.lineTo(pinX, pinY);
+        ctx.stroke();
+
+        ctx.fillStyle = '#0284c7';
+        ctx.beginPath();
+        ctx.arc(cx, baseY, 4.5 * scale, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // =========================================================================
+    // 4. PHẦN III: VIDEO MÔ PHỎNG ĐỘNG CƠ ĐỐT TRONG 4 KÌ (HÌNH 17.4)
+    // =========================================================================
+    const engineParts = [
+      { id: 1, name: "Xu páp nạp", desc: "Đóng, mở cửa nạp đúng thời điểm để hòa khí (hoặc không khí sạch) đi vào xi lanh trong kì nạp." },
+      { id: 2, name: "Bu gi", desc: "Tạo tia lửa điện cao áp ở cuối kì nén để châm cháy hòa khí trong động cơ xăng (ở động cơ Diesel thay bằng vòi phun)." },
+      { id: 3, name: "Xu páp thải", desc: "Đóng, mở cửa thải đúng thời điểm để đẩy khí đã cháy ra ngoài ống xả trong kì thải." },
+      { id: 4, name: "Pít tông", desc: "Cùng xi lanh và nắp máy tạo thành buồng cháy; nhận lực khí cháy truyền cho thanh truyền và nhận lực từ trục khuỷu để nạp, nén, thải." },
+      { id: 5, name: "Thanh truyền", desc: "Chi tiết trung gian nối pít tông với trục khuỷu, biến chuyển động tịnh tiến của pít tông thành chuyển động quay của trục khuỷu." },
+      { id: 6, name: "Trục khuỷu", desc: "Nhận lực từ thanh truyền để tạo mô men quay đưa ra máy công tác, đồng thời dẫn động các cơ cấu và hệ thống khác." },
+      { id: 7, name: "Các te", desc: "Phần dưới của thân máy, bao kín bảo vệ trục khuỷu và là nơi chứa dầu bôi trơn của động cơ." },
+      { id: 8, name: "Xi lanh", desc: "Ống hình trụ dẫn hướng cho pít tông chuyển động tịnh tiến và cùng pít tông, nắp máy tạo thành không gian làm việc." },
+      { id: 9, name: "Thân máy", desc: "Khung xương chính của động cơ, là nơi lắp đặt hầu hết các cơ cấu và hệ thống (chứa áo nước làm mát xung quanh xi lanh)." },
+      { id: 10, name: "Nắp máy", desc: "Đậy kín phía trên xi lanh tạo thành buồng cháy; trên nắp máy có lắp bu gi (hoặc vòi phun), xu páp nạp và xu páp thải." }
+    ];
+
+    let selectedPartId = 4;
+    let enginePlaying = true;
+    let engineDeg = 0; // 0 -> 720 độ (4 kì)
+    let engineSpeed = 1.0;
+    let partHotspots = []; // Lưu tọa độ các số 1..10 trên canvas để người dùng click trực tiếp
+
+    function renderPartsList() {
+      const container = document.getElementById('parts-list');
+      container.innerHTML = engineParts.map(part => {
+        const isSelected = part.id === selectedPartId;
+        return `
+          <button onclick="selectPart(${part.id})"
+            class="w-full text-left px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-between ${
+              isSelected
+                ? 'bg-sky-600 text-white shadow-sm'
+                : 'bg-white hover:bg-sky-50 text-slate-700 border border-slate-200/70'
+            }">
+            <span class="flex items-center gap-2.5">
+              <span class="w-5 h-5 rounded-full text-xs font-extrabold flex items-center justify-center ${
+                isSelected ? 'bg-white text-sky-700' : 'bg-sky-100 text-sky-800'
+              }">${part.id}</span>
+              <span>${part.name}</span>
+            </span>
+            ${isSelected ? '<span class="text-xs text-amber-200">● Đang xem</span>' : ''}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectPart(id) {
+      selectedPartId = id;
+      renderPartsList();
+      const card = document.getElementById('part-info-card');
+      if (!id) {
+        document.getElementById('part-info-num').textContent = '★';
+        document.getElementById('part-info-title').textContent = 'Tổng thể động cơ đốt trong 4 kì';
+        document.getElementById('part-info-desc').textContent = 'Nhấp vào bất kỳ số nào từ 1 đến 10 trên sơ đồ hoặc danh sách bên trên để xem tên gọi và nhiệm vụ chi tiết của bộ phận đó.';
+        return;
+      }
+      const part = engineParts.find(p => p.id === id);
+      if (part) {
+        document.getElementById('part-info-num').textContent = part.id;
+        document.getElementById('part-info-title').textContent = `${part.id}. ${part.name}`;
+        document.getElementById('part-info-desc').textContent = part.desc;
+        card.classList.add('ring-2', 'ring-sky-400');
+        setTimeout(() => card.classList.remove('ring-2', 'ring-sky-400'), 400);
+      }
+    }
+
+    function toggleEngineVideo() {
+      enginePlaying = !enginePlaying;
+      document.getElementById('video-play-icon').textContent = enginePlaying ? '⏸' : '▶';
+      document.getElementById('video-play-text').textContent = enginePlaying ? 'Tạm dừng' : 'Phát tiếp';
+    }
+
+    function setEngineSpeed(spd) {
+      engineSpeed = spd;
+      document.querySelectorAll('.spd-btn').forEach(btn => {
+        btn.className = 'spd-btn px-2 py-1 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700 font-bold';
+      });
+      const activeBtn = document.getElementById(`spd-${spd}`);
+      if (activeBtn) {
+        activeBtn.className = 'spd-btn px-2 py-1 rounded-lg bg-sky-600 text-white font-bold';
+      }
+    }
+
+    function stepEngineAngle(delta) {
+      enginePlaying = false;
+      document.getElementById('video-play-icon').textContent = '▶';
+      document.getElementById('video-play-text').textContent = 'Phát tiếp';
+      engineDeg = (engineDeg + delta + 720) % 720;
+      document.getElementById('video-scrubber').value = Math.round(engineDeg);
+    }
+
+    function jumpToStroke(strokeIndex) {
+      engineDeg = strokeIndex * 180 + 15;
+      document.getElementById('video-scrubber').value = Math.round(engineDeg);
+    }
+
+    document.getElementById('video-scrubber').addEventListener('input', (e) => {
+      engineDeg = parseFloat(e.target.value);
+    });
+
+    function resizeEngineCanvas() {
+      const canvas = document.getElementById('engine-video-canvas');
+      if (!canvas) return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    // Xử lý click vào số 1..10 trực tiếp trên Canvas Hình 17.4
+    document.getElementById('engine-video-canvas').addEventListener('click', (e) => {
+      const canvas = e.target;
+      const rect = canvas.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+
+      for (const spot of partHotspots) {
+        const dist = Math.hypot(x - spot.x, y - spot.y);
+        if (dist <= 18) {
+          selectPart(spot.id);
+          return;
+        }
+      }
+    });
+
+    // Vẽ chi tiết sơ đồ động cơ đốt trong 4 kì khớp Hình 17.4 SGK
+    function drawEngineVideoFrame(deg) {
+      const canvas = document.getElementById('engine-video-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const W = canvas.clientWidth;
+      const H = canvas.clientHeight;
+      if (W === 0 || H === 0) return;
+
+      ctx.clearRect(0, 0, W, H);
+
+      // Xác định kì hiện tại (0: Nạp, 1: Nén, 2: Cháy-Giãn nở, 3: Thải)
+      const stroke = Math.floor(deg / 180) % 4;
+      const strokeProgress = (deg % 180) / 180; // 0 -> 1
+
+      // Cập nhật UI trạng thái kì
+      const strokeNames = [
+        { title: 'KÌ 1: NẠP', color: 'bg-sky-500', valves: 'Xu páp nạp: MỞ • Xu páp thải: ĐÓNG' },
+        { title: 'KÌ 2: NÉN', color: 'bg-amber-500', valves: 'Xu páp nạp: ĐÓNG • Xu páp thải: ĐÓNG' },
+        { title: 'KÌ 3: CHÁY – GIÃN NỞ', color: 'bg-orange-600', valves: 'Xu páp nạp: ĐÓNG • Xu páp thải: ĐÓNG' },
+        { title: 'KÌ 4: THẢI', color: 'bg-slate-600', valves: 'Xu páp nạp: ĐÓNG • Xu páp thải: MỞ' }
+      ];
+      const badge = document.getElementById('stroke-badge');
+      badge.textContent = strokeNames[stroke].title;
+      badge.className = `px-2.5 py-0.5 rounded-md text-xs font-extrabold text-white ${strokeNames[stroke].color}`;
+      document.getElementById('crank-angle-display').textContent = `Góc quay: ${Math.round(deg)}°`;
+      document.getElementById('stroke-valve-status').textContent = strokeNames[stroke].valves;
+
+      // Highlight nút 4 kì phía trên
+      for (let i = 0; i < 4; i++) {
+        const btn = document.getElementById(`stroke-btn-${i}`);
+        if (i === stroke) {
+          btn.className = 'stroke-btn px-3 py-1.5 rounded-xl text-xs font-bold border transition bg-sky-600 border-sky-600 text-white shadow-sm';
+        } else {
+          btn.className = 'stroke-btn px-3 py-1.5 rounded-xl text-xs font-bold border transition bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100';
+        }
+      }
+
+      // Hệ tọa độ chuẩn hóa theo kích thước Canvas
+      const cx = W * 0.48;
+      const crankY = H * 0.76;
+      const crankR = H * 0.085;
+      const conrodL = H * 0.25;
+      const boreW = W * 0.26;
+      const pistonH = H * 0.11;
+
+      // Tính toán vị trí động học chuẩn xác (0° = ĐCT, 180° = ĐCD, 360° = ĐCT, 540° = ĐCD)
+      const rad = (deg * Math.PI) / 180;
+      const pinX = cx + crankR * Math.sin(rad); // Quay thuận chiều kim đồng hồ
+      const pinY = crankY - crankR * Math.cos(rad);
+      const dy = Math.sqrt(Math.max(0, conrodL * conrodL - (pinX - cx) * (pinX - cx)));
+      const wristPinY = pinY - dy; // Tâm chốt pít tông
+      const pistonTopY = wristPinY - pistonH * 0.55;
+
+      // Tọa độ ĐCT & ĐCD của đỉnh pít tông
+      const tdcTopY = (crankY - crankR - conrodL) - pistonH * 0.55;
+      const bdcTopY = (crankY + crankR - conrodL) - pistonH * 0.55;
+      const chamberCeilingY = tdcTopY - H * 0.065;
+
+      // Độ mở xu páp nạp (1) và xu páp thải (3)
+      const intakeLift = stroke === 0 ? Math.sin(strokeProgress * Math.PI) * (H * 0.026) : 0;
+      const exhaustLift = stroke === 3 ? Math.sin(strokeProgress * Math.PI) * (H * 0.026) : 0;
+
+      // 1. VẼ THÂN MÁY (9), XI LANH (8), CÁC TE (7) VÀ NẮP MÁY (10)
+      const wallThick = W * 0.055;
+      const jacketW = W * 0.026;
+
+      // Vỏ ngoài thân máy & các te
+      ctx.fillStyle = selectedPartId === 9 || selectedPartId === 7 ? '#bae6fd' : '#cbd5e1';
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 2;
+
+      // Khối thân máy & các te bao quanh
+      ctx.beginPath();
+      ctx.roundRect(cx - boreW / 2 - wallThick, chamberCeilingY - H * 0.06, boreW + wallThick * 2, crankY - chamberCeilingY + H * 0.21, 18);
+      ctx.fill();
+      ctx.stroke();
+
+      // Khoang các te bên trong (7)
+      ctx.fillStyle = selectedPartId === 7 ? '#fef3c7' : '#475569';
+      ctx.beginPath();
+      ctx.arc(cx, crankY, crankR + W * 0.075, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Áo nước làm mát trong thân máy (9)
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillRect(cx - boreW / 2 - wallThick * 0.72, chamberCeilingY + 12, jacketW, (bdcTopY + pistonH) - chamberCeilingY - 12);
+      ctx.fillRect(cx + boreW / 2 + wallThick * 0.72 - jacketW, chamberCeilingY + 12, jacketW, (bdcTopY + pistonH) - chamberCeilingY - 12);
+
+      // Lòng xi lanh (8)
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(cx - boreW / 2, chamberCeilingY, boreW, bdcTopY + pistonH - chamberCeilingY + 10);
+
+      // Viền ống lót xi lanh (8)
+      ctx.strokeStyle = selectedPartId === 8 ? '#f59e0b' : '#94a3b8';
+      ctx.lineWidth = selectedPartId === 8 ? 4 : 2.5;
+      ctx.beginPath();
+      ctx.moveTo(cx - boreW / 2, chamberCeilingY);
+      ctx.lineTo(cx - boreW / 2, bdcTopY + pistonH + 8);
+      ctx.moveTo(cx + boreW / 2, chamberCeilingY);
+      ctx.lineTo(cx + boreW / 2, bdcTopY + pistonH + 8);
+      ctx.stroke();
+
+      // Đường phân cách Nắp máy (10) và Thân máy (9)
+      ctx.strokeStyle = selectedPartId === 10 ? '#ef4444' : '#475569';
+      ctx.lineWidth = selectedPartId === 10 ? 3.5 : 2;
+      ctx.beginPath();
+      ctx.moveTo(cx - boreW / 2 - wallThick - 4, chamberCeilingY + 4);
+      ctx.lineTo(cx + boreW / 2 + wallThick + 4, chamberCeilingY + 4);
+      ctx.stroke();
+
+      // 2. VẼ KHÍ TRONG BUỒNG CHÁY / XI LANH THEO TỪNG KÌ
+      let gasColor = 'rgba(56, 189, 248, 0.35)'; // Xanh nhạt hòa khí
+      if (stroke === 0) {
+        // Kì nạp: Hòa khí xanh tươi tràn vào
+        gasColor = 'rgba(56, 189, 248, 0.45)';
+      } else if (stroke === 1) {
+        // Kì nén: Đậm dần sang cam vàng
+        const r = Math.round(56 + strokeProgress * 195);
+        const g = Math.round(189 - strokeProgress * 40);
+        const b = Math.round(248 - strokeProgress * 210);
+        gasColor = `rgba(${r}, ${g}, ${b}, ${0.45 + strokeProgress * 0.4})`;
+      } else if (stroke === 2) {
+        // Kì cháy - giãn nở: Đỏ cam rực lửa chuyển sang vàng cam
+        const g = Math.round(65 + strokeProgress * 110);
+        gasColor = `rgba(249, ${g}, 22, ${0.9 - strokeProgress * 0.35})`;
+      } else {
+        // Kì thải: Khói xám
+        gasColor = 'rgba(148, 163, 184, 0.65)';
+      }
+
+      ctx.fillStyle = gasColor;
+      ctx.fillRect(cx - boreW / 2 + 1.5, chamberCeilingY + 1, boreW - 3, pistonTopY - chamberCeilingY);
+
+      // Hiệu ứng dòng khí nạp / khí thải qua cửa nạp & cửa thải
+      // Đường ống nạp (bên trái)
+      ctx.fillStyle = stroke === 0 ? 'rgba(56, 189, 248, 0.45)' : '#e2e8f0';
+      ctx.beginPath();
+      ctx.moveTo(cx - boreW / 2 - wallThick - 16, chamberCeilingY - H * 0.055);
+      ctx.lineTo(cx - boreW * 0.14, chamberCeilingY - H * 0.055);
+      ctx.lineTo(cx - boreW * 0.14, chamberCeilingY);
+      ctx.lineTo(cx - boreW / 2 - wallThick - 16, chamberCeilingY - H * 0.02);
+      ctx.closePath();
+      ctx.fill();
+
+      // Đường ống thải (bên phải)
+      ctx.fillStyle = stroke === 3 ? 'rgba(148, 163, 184, 0.75)' : '#e2e8f0';
+      ctx.beginPath();
+      ctx.moveTo(cx + boreW / 2 + wallThick + 16, chamberCeilingY - H * 0.055);
+      ctx.lineTo(cx + boreW * 0.14, chamberCeilingY - H * 0.055);
+      ctx.lineTo(cx + boreW * 0.14, chamberCeilingY);
+      ctx.lineTo(cx + boreW / 2 + wallThick + 16, chamberCeilingY - H * 0.02);
+      ctx.closePath();
+      ctx.fill();
+
+      // Mũi tên dòng khí nạp (Kì 1)
+      if (stroke === 0 && intakeLift > 2) {
+        ctx.fillStyle = '#0284c7';
+        const offset = (strokeProgress * 24) % 12;
+        ctx.beginPath();
+        ctx.arc(cx - boreW * 0.45 + offset, chamberCeilingY - H * 0.035, 3, 0, Math.PI * 2);
+        ctx.arc(cx - boreW * 0.25, chamberCeilingY + offset + 4, 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Mũi tên dòng khí thải (Kì 4)
+      if (stroke === 3 && exhaustLift > 2) {
+        ctx.fillStyle = '#475569';
+        const offset = (strokeProgress * 24) % 12;
+        ctx.beginPath();
+        ctx.arc(cx + boreW * 0.25, chamberCeilingY + 12 - offset, 3, 0, Math.PI * 2);
+        ctx.arc(cx + boreW * 0.45 + offset, chamberCeilingY - H * 0.035, 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 3. VẼ XU PÁP NẠP (1), BU GI (2), XU PÁP THẢI (3) & TRỤC CAM PHÍA TRÊN
+      // Xu páp nạp (1 - bên trái, nghiêng nhẹ giống Hình 17.4)
+      drawValve(ctx, cx - boreW * 0.26, chamberCeilingY, -0.28, intakeLift, selectedPartId === 1);
+      // Xu páp thải (3 - bên phải, nghiêng nhẹ giống Hình 17.4)
+      drawValve(ctx, cx + boreW * 0.26, chamberCeilingY, 0.28, exhaustLift, selectedPartId === 3);
+
+      // Bu gi (2 - chính giữa đỉnh buồng cháy)
+      const plugX = cx;
+      const plugTopY = chamberCeilingY - H * 0.085;
+      ctx.save();
+      // Sứ cách điện trắng
+      ctx.fillStyle = selectedPartId === 2 ? '#fde047' : '#ffffff';
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 1.5;
+      ctx.fillRect(plugX - 4, plugTopY, 8, H * 0.045);
+      ctx.strokeRect(plugX - 4, plugTopY, 8, H * 0.045);
+      // Thân ren kim loại bu gi
+      ctx.fillStyle = '#64748b';
+      ctx.fillRect(plugX - 5.5, plugTopY + H * 0.045, 11, H * 0.042);
+      // Cực đánh lửa
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(plugX, chamberCeilingY);
+      ctx.lineTo(plugX, chamberCeilingY + 7);
+      ctx.lineTo(plugX + 4, chamberCeilingY + 7);
+      ctx.stroke();
+
+      // Tia lửa điện bu gi ở cuối kì nén / đầu kì cháy (350° -> 380° hoặc 0° -> 18°)
+      if ((deg >= 352 && deg <= 385) || (deg >= 0 && deg <= 12)) {
+        ctx.fillStyle = '#fef08a';
+        ctx.strokeStyle = '#ef4444';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(plugX + 1, chamberCeilingY + 6, 8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // 4. VẼ PÍT TÔNG (4)
+      ctx.save();
+      ctx.fillStyle = selectedPartId === 4 ? '#fde68a' : '#cbd5e1';
+      ctx.strokeStyle = selectedPartId === 4 ? '#d97706' : '#1e293b';
+      ctx.lineWidth = selectedPartId === 4 ? 2.5 : 1.8;
+      ctx.beginPath();
+      ctx.roundRect(cx - boreW / 2 + 2, pistonTopY, boreW - 4, pistonH, 4);
+      ctx.fill();
+      ctx.stroke();
+
+      // Các rãnh xéc măng trên đầu pít tông
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 1.5;
+      for (let r = 1; r <= 3; r++) {
+        const ry = pistonTopY + r * 5.5;
+        ctx.beginPath();
+        ctx.moveTo(cx - boreW / 2 + 2, ry);
+        ctx.lineTo(cx + boreW / 2 - 2, ry);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // 5. VẼ THANH TRUYỀN (5)
+      ctx.save();
+      ctx.strokeStyle = selectedPartId === 5 ? '#f59e0b' : '#94a3b8';
+      ctx.lineWidth = 11;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(cx, wristPinY);
+      ctx.lineTo(pinX, pinY);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(cx, wristPinY);
+      ctx.lineTo(pinX, pinY);
+      ctx.stroke();
+
+      // Chốt pít tông
+      ctx.fillStyle = '#64748b';
+      ctx.beginPath();
+      ctx.arc(cx, wristPinY, 6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+
+      // 6. VẼ TRỤC KHUỶU (6) & ĐỐI TRỌNG
+      ctx.save();
+      ctx.translate(cx, crankY);
+      ctx.rotate(rad);
+
+      // Đối trọng trục khuỷu (nửa hình quạt phía đối diện chốt khuỷu giống Hình 17.4)
+      ctx.fillStyle = selectedPartId === 6 ? '#fbbf24' : '#94a3b8';
+      ctx.strokeStyle = selectedPartId === 6 ? '#b45309' : '#1e293b';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, crankR * 1.25, Math.PI * 0.18, Math.PI * 0.82);
+      ctx.lineTo(0, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Má khuỷu nối tâm trục với chốt khuỷu
+      ctx.fillStyle = selectedPartId === 6 ? '#fde047' : '#cbd5e1';
+      ctx.beginPath();
+      ctx.roundRect(-8, -crankR - 6, 16, crankR + 12, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      // Cổ trục khuỷu (tâm)
+      ctx.fillStyle = '#475569';
+      ctx.beginPath();
+      ctx.arc(0, 0, 8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Chốt khuỷu (đầu to thanh truyền)
+      ctx.fillStyle = '#e2e8f0';
+      ctx.beginPath();
+      ctx.arc(0, -crankR, 9.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+
+      // Mũi tên cong vàng/đỏ biểu thị chiều quay trục khuỷu (giống Hình 17.4)
+      ctx.save();
+      const arrowR = crankR * 1.48;
+      const grad = ctx.createLinearGradient(cx - arrowR, crankY, cx + arrowR, crankY);
+      grad.addColorStop(0, '#facc15');
+      grad.addColorStop(1, '#ea580c');
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = 4.5;
+      ctx.beginPath();
+      ctx.arc(cx, crankY, arrowR, Math.PI * 0.25, Math.PI * 0.78);
+      ctx.stroke();
+
+      // Đầu mũi tên bên trái chỉ hướng quay thuận chiều kim đồng hồ
+      const tipAngle = Math.PI * 0.78;
+      const tx = cx + arrowR * Math.cos(tipAngle);
+      const ty = crankY + arrowR * Math.sin(tipAngle);
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath();
+      ctx.moveTo(tx - 6, ty - 7);
+      ctx.lineTo(tx + 5, ty - 2);
+      ctx.lineTo(tx - 3, ty + 6);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      // 7. VẼ CÁC ĐƯỜNG DẪN & SỐ CHÚ THÍCH (1 ĐẾN 10) KHỚP HÌNH 17.4
+      partHotspots = [];
+      const annotations = [
+        { id: 1, tx: cx - boreW * 0.25, ty: chamberCeilingY + intakeLift, lx: cx - boreW * 0.92, ly: chamberCeilingY - H * 0.01 },
+        { id: 2, tx: plugX, ty: plugTopY + 6, lx: cx + boreW * 0.42, ly: plugTopY - H * 0.04 },
+        { id: 3, tx: cx + boreW * 0.25, ty: chamberCeilingY + exhaustLift, lx: cx + boreW * 0.92, ly: chamberCeilingY - H * 0.01 },
+        { id: 4, tx: cx + boreW * 0.25, ty: pistonTopY + pistonH * 0.45, lx: cx + boreW * 0.92, ly: pistonTopY + pistonH * 0.45 },
+        { id: 5, tx: (cx + pinX) / 2, ty: (wristPinY + pinY) / 2, lx: cx + boreW * 0.92, ly: (wristPinY + pinY) / 2 },
+        { id: 6, tx: cx + 10, ty: crankY + 12, lx: cx + boreW * 0.92, ly: crankY + 16 },
+        { id: 7, tx: cx - boreW * 0.52, ty: crankY + crankR * 0.85, lx: cx - boreW * 0.92, ly: crankY + crankR * 0.85 },
+        { id: 8, tx: cx - boreW / 2, ty: bdcTopY + pistonH * 0.5, lx: cx - boreW * 0.92, ly: bdcTopY + pistonH * 0.5 },
+        { id: 9, tx: cx - boreW / 2 - wallThick * 0.55, ty: tdcTopY + pistonH * 0.8, lx: cx - boreW * 0.92, ly: tdcTopY + pistonH * 0.8 },
+        { id: 10, tx: cx - boreW / 2 - wallThick * 0.5, ty: chamberCeilingY + 4, lx: cx - boreW * 0.92, ly: chamberCeilingY + H * 0.045 }
+      ];
+
+      annotations.forEach(item => {
+        const isSelected = item.id === selectedPartId;
+        partHotspots.push({ id: item.id, x: item.lx, y: item.ly });
+
+        // Đường chỉ dẫn mảnh màu xanh/cam
+        ctx.strokeStyle = isSelected ? '#ea580c' : '#0284c7';
+        ctx.lineWidth = isSelected ? 2 : 1.2;
+        ctx.beginPath();
+        ctx.moveTo(item.tx, item.ty);
+        ctx.lineTo(item.lx, item.ly);
+        ctx.stroke();
+
+        // Chấm tròn nhỏ tại bộ phận
+        ctx.fillStyle = isSelected ? '#ea580c' : '#0284c7';
+        ctx.beginPath();
+        ctx.arc(item.tx, item.ty, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Vòng tròn số chú thích
+        ctx.fillStyle = isSelected ? '#ea580c' : '#ffffff';
+        ctx.strokeStyle = isSelected ? '#ffffff' : '#0284c7';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(item.lx, item.ly, 12, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = isSelected ? '#ffffff' : '#0f172a';
+        ctx.font = 'bold 11px "Be Vietnam Pro", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(item.id.toString(), item.lx, item.ly + 0.5);
+      });
+    }
+
+    // Hàm vẽ xu páp + lò xo + cam phía trên
+    function drawValve(ctx, x, ceilingY, tiltAngle, lift, isHighlighted) {
+      ctx.save();
+      ctx.translate(x, ceilingY);
+      ctx.rotate(tiltAngle);
+
+      // Vấu cam phía trên
+      ctx.fillStyle = '#94a3b8';
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(0, -48, 10, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Lò xo xu páp
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 1.6;
+      const springTop = -36 + lift * 0.4;
+      const springBottom = -12 + lift;
+      const coils = 5;
+      ctx.beginPath();
+      for (let i = 0; i <= coils; i++) {
+        const sy = springTop + ((springBottom - springTop) * i) / coils;
+        const sx = i % 2 === 0 ? -5 : 5;
+        if (i === 0) ctx.moveTo(sx, sy);
+        else ctx.lineTo(sx, sy);
+      }
+      ctx.stroke();
+
+      // Thân và nấm xu páp
+      ctx.fillStyle = isHighlighted ? '#f59e0b' : '#e2e8f0';
+      ctx.strokeStyle = isHighlighted ? '#b45309' : '#1e293b';
+      ctx.lineWidth = 1.6;
+      // Thân xu páp
+      ctx.fillRect(-2, -36 + lift, 4, 36);
+      ctx.strokeRect(-2, -36 + lift, 4, 36);
+      // Nấm xu páp
+      ctx.beginPath();
+      ctx.moveTo(-10, lift + 3);
+      ctx.lineTo(10, lift + 3);
+      ctx.lineTo(5, lift - 2);
+      ctx.lineTo(-5, lift - 2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // 5. VÒNG LẶP ANIMATION CHÍNH (CHẠY KHI WINDOW ONLOAD)
+    // =========================================================================
+    function animateLoop() {
+      if (currentTab === 2) {
+        if (layoutsPlaying) {
+          const speed = parseFloat(document.getElementById('layout-speed').value || 1.5);
+          layoutAngle = (layoutAngle + 0.03 * speed) % (Math.PI * 2);
+        }
+        drawStarEngine(layoutAngle);
+        drawVeeEngine(layoutAngle);
+        drawInlineEngine(layoutAngle);
+      } else if (currentTab === 3) {
+        if (enginePlaying) {
+          engineDeg = (engineDeg + 1.8 * engineSpeed) % 720;
+          document.getElementById('video-scrubber').value = Math.round(engineDeg);
+        }
+        drawEngineVideoFrame(engineDeg);
+      }
+
+      requestAnimationFrame(animateLoop);
+    }
+
+    window.addEventListener('resize', () => {
+      if (currentTab === 2) resizeLayoutCanvases();
+      if (currentTab === 3) resizeEngineCanvas();
+    });
+
+    window.onload = function () {
+      setEnergyStage(0);
+      startEnergyCycle();
+      renderPartsList();
+      selectPart(4);
+      resizeLayoutCanvases();
+      resizeEngineCanvas();
+      animateLoop();
+    };
+  </script>
+</body>
+</html>
